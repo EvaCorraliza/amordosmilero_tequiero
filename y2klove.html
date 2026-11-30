@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Y2K LED Love Panel</title>
+  <style>
+    :root {
+      --bg-dark: #0e0319;
+      --bg-mid: #24073d;
+      --pink-neon: #ff4fd8;
+      --pink-bright: #ff9ce8;
+      --pink-deep: #c9189b;
+      --purple-neon: #b84dff;
+      --chrome-light: #ffe6fb;
+      --chrome-mid: #d68cff;
+      --led-off: #1b0b29;
+      --text-main: #fff5fd;
+      --text-soft: #e2b8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text-main);
+      position: relative;
+      background:
+        radial-gradient(circle at 14% 18%, rgba(255, 79, 216, 0.36), transparent 36%),
+        radial-gradient(circle at 86% 16%, rgba(184, 77, 255, 0.42), transparent 40%),
+        radial-gradient(circle at 50% 62%, rgba(255, 56, 199, 0.14), transparent 55%),
+        linear-gradient(165deg, var(--bg-dark) 0%, var(--bg-mid) 52%, #130224 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 14px;
+      gap: 22px;
+      overflow-x: hidden;
+    }
+
+    /* Rejilla retro Y2K y líneas de escaneo */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 110, 227, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(184, 77, 255, 0.12) 1px, transparent 1px),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      background-size: 36px 36px, 36px 36px, 100% 3px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.95) 65%, rgba(0, 0, 0, 0.35) 100%);
+    }
+
+    /* Destellos dosmileros decorativos */
+    body::after {
+      content: "✦     ✧         ✦       ✧";
+      position: fixed;
+      top: 18px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 1.05rem;
+      letter-spacing: 2.2rem;
+      color: rgba(255, 196, 244, 0.42);
+      text-shadow: 0 0 12px rgba(255, 79, 216, 0.75);
+      pointer-events: none;
+      z-index: 0;
+      white-space: nowrap;
+    }
+
+    .y2k-window {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 840px;
+      border-radius: 18px;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--chrome-light), var(--pink-neon), var(--purple-neon), var(--chrome-mid));
+      box-shadow:
+        0 0 28px rgba(255, 79, 216, 0.42),
+        0 0 60px rgba(184, 77, 255, 0.28),
+        0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .y2k-inner {
+      background: linear-gradient(180deg, rgba(44, 11, 71, 0.96) 0%, rgba(23, 5, 40, 0.98) 100%);
+      border-radius: 15px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 214, 247, 0.35);
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, #ff38c7 0%, #a438ff 52%, #ff5ce1 100%);
+      border-bottom: 2px solid rgba(255, 245, 253, 0.55);
+      text-shadow: 0 1px 2px rgba(45, 0, 65, 0.8);
+    }
+
+    .titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .sparkle-badge {
+      background: rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+    }
+
+    .window-pills {
+      display: flex;
+      gap: 7px;
+    }
+
+    .window-pill {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffffff, #ff99ea);
+      border: 1px solid rgba(92, 0, 115, 0.5);
+      box-shadow: inset 0 -2px 3px rgba(145, 0, 155, 0.45);
+    }
+
+    .content-wrap {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-soft);
+    }
+
+    .led-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 79, 216, 0.12);
+      border: 1px solid rgba(255, 156, 232, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      font-size: 0.75rem;
+    }
+
+    .led-status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4b2466;
+      transition: all 0.25s ease;
+    }
+
+    .led-status-dot.on {
+      background: var(--pink-bright);
+      box-shadow: 0 0 8px var(--pink-neon), 0 0 18px var(--pink-neon);
+    }
+
+    .led-panel {
+      position: relative;
+      background: #090210;
+      border-radius: 14px;
+      border: 2px solid #571b88;
+      box-shadow:
+        inset 0 0 40px rgba(0, 0, 0, 0.95),
+        0 0 22px rgba(184, 77, 255, 0.25);
+      min-height: 235px;
+      padding: 20px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .led-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(var(--led-off) 1.6px, transparent 1.6px);
+      background-size: 8px 8px;
+      pointer-events: none;
+      opacity: 0.95;
+    }
+
+    .panel-stage {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 190px;
+    }
+
+    .heart-matrix {
+      display: grid;
+      grid-template-columns: repeat(13, minmax(12px, 19px));
+      gap: clamp(3px, 0.7vw, 6px);
+      padding: 8px;
+      justify-content: center;
+    }
+
+    .heart-led {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: #1b0a2b;
+      box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.9);
+      transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .heart-led.noise {
+      background: rgba(255, 79, 216, 0.24);
+      box-shadow: 0 0 6px rgba(255, 79, 216, 0.35);
+    }
+
+    .heart-led.lit-pink {
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--pink-bright) 38%, var(--pink-neon) 75%, var(--pink-deep) 100%);
+      box-shadow:
+        0 0 6px var(--pink-neon),
+        0 0 14px var(--pink-neon),
+        0 0 24px rgba(255, 79, 216, 0.7);
+      transform: scale(1.05);
+    }
+
+    .heart-matrix.complete {
+      animation: heartBeatY2K 1.25s infinite ease-in-out;
+    }
+
+    @keyframes heartBeatY2K {
+      0%, 100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 12px rgba(255, 79, 216, 0.65));
+      }
+      30% {
+        transform: scale(1.06);
+        filter: drop-shadow(0 0 22px rgba(255, 156, 232, 0.95));
+      }
+      55% {
+        transform: scale(0.99);
+      }
+    }
+
+    .led-text-box {
+      width: 100%;
+      text-align: center;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 900;
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    .led-text-box.standby {
+      color: rgba(255, 156, 232, 0.18);
+      font-size: clamp(0.95rem, 2.5vw, 1.3rem);
+      letter-spacing: 0.24em;
+    }
+
+    .led-text-box.lit {
+      color: #ffe8fa;
+      font-size: clamp(1.35rem, 3.8vw, 2.35rem);
+      letter-spacing: 0.12em;
+      line-height: 1.25;
+      text-shadow:
+        0 0 6px var(--pink-neon),
+        0 0 16px var(--pink-neon),
+        0 0 34px var(--purple-neon);
+    }
+
+    .marquee-runner {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 100%;
+      animation: y2kMarquee var(--marquee-time, 12s) linear infinite;
+    }
+
+    @keyframes y2kMarquee {
+      0% {
+        transform: translateX(0%);
+      }
+      100% {
+        transform: translateX(-200%);
+      }
+    }
+
+    .buttons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .y2k-btn {
+      position: relative;
+      appearance: none;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 14px 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      background: linear-gradient(180deg, #7f22b8 0%, #4b0d73 52%, #330652 100%);
+      border: 1px solid rgba(255, 184, 242, 0.55);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 5px 14px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .y2k-btn:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(180deg, #b829d4 0%, #6d129c 55%, #460969 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        0 0 18px rgba(255, 79, 216, 0.5);
+    }
+
+    .y2k-btn:active {
+      transform: translateY(1px);
+    }
+
+    .y2k-btn.heart-btn {
+      background: linear-gradient(180deg, #ff4fd8 0%, #c9189b 58%, #820965 100%);
+      border-color: #ffd6f7;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        0 0 18px rgba(255, 79, 216, 0.45);
+    }
+
+    .y2k-btn.active-btn {
+      outline: 2px solid #ffffff;
+      box-shadow:
+        0 0 22px var(--pink-neon),
+        0 0 36px var(--purple-neon);
+    }
+
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 156, 232, 0.18);
+    }
+
+    .mini-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      appearance: none;
+      cursor: pointer;
+      background: rgba(255, 79, 216, 0.12);
+      color: var(--text-soft);
+      border: 1px solid rgba(255, 156, 232, 0.35);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .mini-btn:hover,
+    .mini-btn.is-on {
+      color: #ffffff;
+      background: rgba(255, 79, 216, 0.28);
+      border-color: var(--pink-bright);
+    }
+
+    .tip-text {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="y2k-window">
+    <div class="y2k-inner">
+      <div class="titlebar">
+        <div class="titlebar-left">
+          <span>LOVE_MATRIX.EXE</span>
+          <span class="sparkle-badge">Y2K EDITION</span>
+        </div>
+        <div class="window-pills" aria-hidden="true">
+          <span class="window-pill"></span>
+          <span class="window-pill"></span>
+          <span class="window-pill"></span>
+        </div>
+      </div>
+
+      <div class="content-wrap">
+        <div class="top-meta">
+          <span>Sube el volumen · Panel LED de mensajes ocultos un poco frikis</span>
+          <div class="led-status">
+            <span id="statusDot" class="led-status-dot"></span>
+            <span id="statusText">STANDBY</span>
+          </div>
+        </div>
+
+        <div class="led-panel" role="region" aria-label="Pantalla LED">
+          <div id="panelStage" class="panel-stage">
+            <div class="led-text-box standby">
+              ELIGE UNA FRASE SORPRESA
+            </div>
+          </div>
+        </div>
+
+        <div id="buttonsGrid" class="buttons-grid"></div>
+
+        <div class="footer-bar">
+          <div class="mini-controls">
+            <button id="toggleInterruptor" type="button" class="mini-btn is-on">
+              Interruptor: ON
+            </button>
+            <button id="volumeUpBtn" type="button" class="mini-btn">
+              Sube el volumen
+            </button>
+            <button id="clearScreen" type="button" class="mini-btn">
+              OFF
+            </button>
+          </div>
+          <span class="tip-text">Sube el volumen y haz clic en un botón de mensaje sorpresa.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SURPRISE_MESSAGES = [
+      {
+        label: "Mensaje sorpresa",
+        text: "Nuestra atracción es más fuerte que la gravedad"
+      },
+      {
+        label: "Mensaje sorpresa",
+        text: "Los axiones son como Sauron, intentando interponerse entre nosotros, pero nuestro acoplamiento es más fuerte que el de Aragorn y Arwen."
+      }
+    ];
+
+    const HEART_MAP = [
+      "0111000001110",
+      "1111100011111",
+      "1111110111111",
+      "1111111111111",
+      "1111111111111",
+      "0111111111110",
+      "0011111111100",
+      "0001111111000",
+      "0000111110000",
+      "0000011100000",
+      "0000001000000"
+    ];
+
+    const panelStage = document.getElementById("panelStage");
+    const buttonsGrid = document.getElementById("buttonsGrid");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const toggleInterruptor = document.getElementById("toggleInterruptor");
+    const volumeUpBtn = document.getElementById("volumeUpBtn");
+    const clearScreen = document.getElementById("clearScreen");
+
+    let interruptorOn = true;
+    let soundGainLevel = 0.14;
+    let heartTimer = null;
+
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(Math.min(0.45, soundGainLevel), ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.23);
+      } catch (_) {}
+    }
+
+    function setActiveButton(btnToActivate) {
+      document.querySelectorAll(".y2k-btn").forEach((b) => b.classList.remove("active-btn"));
+      if (btnToActivate) btnToActivate.classList.add("active-btn");
+    }
+
+    function stopHeartAnimation() {
+      if (heartTimer) {
+        clearInterval(heartTimer);
+        heartTimer = null;
+      }
+    }
+
+    function setPanelActive(label) {
+      statusDot.classList.add("on");
+      statusText.textContent = label;
+    }
+
+    function setPanelStandby() {
+      stopHeartAnimation();
+      statusDot.classList.remove("on");
+      statusText.textContent = interruptorOn ? "STANDBY" : "APAGADO";
+      setActiveButton(null);
+      panelStage.innerHTML = `<div class="led-text-box standby">${interruptorOn ? "ELIGE UNA FRASE SORPRESA" : "INTERRUPTOR EN OFF"}</div>`;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showTextMessage(text) {
+      if (!interruptorOn) return;
+      stopHeartAnimation();
+      setPanelActive("LED ON");
+      playChime();
+
+      const seconds = Math.max(8, text.length * 0.24);
+      panelStage.innerHTML = `
+        <div class="led-text-box lit" style="--marquee-time: ${seconds}s;">
+          <span class="marquee-runner">${escapeHtml(text)}</span>
+        </div>
+      `;
+    }
+
+    function triggerRandomHeart() {
+      if (!interruptorOn) return;
+      stopHeartAnimation();
+      setPanelActive("FORMANDO CORAZÓN...");
+      playChime();
+
+      const matrixEl = document.createElement("div");
+      matrixEl.className = "heart-matrix";
+
+      const allLeds = [];
+      const targetIndices = [];
+
+      HEART_MAP.forEach((row, rIdx) => {
+        row.split("").forEach((cell, cIdx) => {
+          const led = document.createElement("div");
+          led.className = "heart-led";
+          const flatIdx = rIdx * 13 + cIdx;
+          matrixEl.appendChild(led);
+          allLeds.push(led);
+          if (cell === "1") {
+            targetIndices.push(flatIdx);
+          }
+        });
+      });
+
+      panelStage.innerHTML = "";
+      panelStage.appendChild(matrixEl);
+
+      const shuffledTargets = [...targetIndices].sort(() => Math.random() - 0.5);
+      let step = 0;
+
+      heartTimer = setInterval(() => {
+        allLeds.forEach((led, idx) => {
+          if (!led.classList.contains("lit-pink")) {
+            led.classList.toggle("noise", !targetIndices.includes(idx) && Math.random() < 0.08);
+          }
+        });
+
+        const batchSize = Math.max(2, Math.ceil(shuffledTargets.length / 26));
+        for (let i = 0; i < batchSize && step < shuffledTargets.length; i++) {
+          const targetIdx = shuffledTargets[step];
+          allLeds[targetIdx].classList.remove("noise");
+          allLeds[targetIdx].classList.add("lit-pink");
+          step++;
+        }
+
+        if (step >= shuffledTargets.length) {
+          clearInterval(heartTimer);
+          heartTimer = null;
+          allLeds.forEach((led) => led.classList.remove("noise"));
+          matrixEl.classList.add("complete");
+          setPanelActive("CORAZÓN ROSA");
+        }
+      }, 65);
+    }
+
+    function buildControls() {
+      SURPRISE_MESSAGES.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "y2k-btn";
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => {
+          if (!interruptorOn) return;
+          setActiveButton(btn);
+          showTextMessage(item.text);
+        });
+        buttonsGrid.appendChild(btn);
+      });
+
+      const heartBtn = document.createElement("button");
+      heartBtn.type = "button";
+      heartBtn.className = "y2k-btn heart-btn";
+      heartBtn.textContent = "mensaje sorpresa";
+      heartBtn.addEventListener("click", () => {
+        if (!interruptorOn) return;
+        setActiveButton(heartBtn);
+        triggerRandomHeart();
+      });
+      buttonsGrid.appendChild(heartBtn);
+    }
+
+    toggleInterruptor.addEventListener("click", () => {
+      interruptorOn = !interruptorOn;
+      toggleInterruptor.classList.toggle("is-on", interruptorOn);
+      toggleInterruptor.textContent = `Interruptor: ${interruptorOn ? "ON" : "OFF"}`;
+      setPanelStandby();
+    });
+
+    volumeUpBtn.addEventListener("click", () => {
+      soundGainLevel = Math.min(0.45, Number((soundGainLevel + 0.1).toFixed(2)));
+      volumeUpBtn.classList.add("is-on");
+      const pct = Math.round((soundGainLevel / 0.45) * 100);
+      volumeUpBtn.textContent = `Sube el volumen (${pct}%)`;
+      playChime();
+    });
+
+    clearScreen.addEventListener("click", setPanelStandby);
+
+    buildControls();
+  </script>
+</body>
+</html>
